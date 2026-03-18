@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Heebo', Arial, sans-serif; background: #1a1a2e; color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+#progress-bar { height: 5px; background: linear-gradient(90deg, #60a5fa, #a78bfa); transition: width .4s ease; flex-shrink: 0; }
+#counter { position: absolute; top: 12px; left: 16px; font-size: 0.78em; color: #ffffff70; font-weight: 700; z-index: 10; }
+
+#stage { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+
+.slide { display: none; width: 100%; height: 100%; padding: 22px 40px; flex-direction: column; justify-content: center; align-items: center; text-align: center; animation: fadeIn .3s ease; }
+.slide.active { display: flex; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+.bg-purple { background: radial-gradient(ellipse at 50% 0%, #3b1f6a 0%, #1a1a2e 70%); }
+.bg-blue   { background: radial-gradient(ellipse at 50% 0%, #1e3a6e 0%, #1a1a2e 70%); }
+.bg-teal   { background: radial-gradient(ellipse at 50% 0%, #0f4a4a 0%, #1a1a2e 70%); }
+.bg-orange { background: radial-gradient(ellipse at 50% 0%, #5a2800 0%, #1a1a2e 70%); }
+.bg-green  { background: radial-gradient(ellipse at 50% 0%, #0f3d1f 0%, #1a1a2e 70%); }
+.bg-red    { background: radial-gradient(ellipse at 50% 0%, #5a1010 0%, #1a1a2e 70%); }
+.bg-dark   { background: radial-gradient(ellipse at 50% 0%, #252540 0%, #1a1a2e 70%); }
+.bg-indigo { background: radial-gradient(ellipse at 50% 0%, #1e1b4b 0%, #1a1a2e 70%); }
+.bg-rose   { background: radial-gradient(ellipse at 50% 0%, #4c0519 0%, #1a1a2e 70%); }
+
+.big-title { font-size: 2.5em; font-weight: 900; line-height: 1.2; margin-bottom: 10px; }
+.big-sub   { font-size: 1.05em; color: #bbb; margin-bottom: 18px; }
+.chip { display: inline-block; background: #ffffff20; border: 1.5px solid #ffffff35; border-radius: 20px; padding: 4px 14px; font-size: 0.8em; margin: 3px; color: #ddd; }
+
+.glow-purple { color: #c084fc; text-shadow: 0 0 18px #9333ea99; }
+.glow-blue   { color: #93c5fd; text-shadow: 0 0 18px #3b82f699; }
+.glow-green  { color: #86efac; text-shadow: 0 0 18px #22c55e99; }
+.glow-orange { color: #fdba74; text-shadow: 0 0 18px #f9731699; }
+.glow-red    { color: #fca5a5; text-shadow: 0 0 18px #ef444499; }
+
+.sec-label { font-size: 0.76em; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; opacity: .65; }
+
+/* MATH LTR */
+.math { direction: ltr; display: inline-block; font-weight: 900; unicode-bidi: embed; }
+.math-box { direction: ltr; background: #ffffff12; border: 2px solid #ffffff25; border-radius: 12px; padding: 11px 20px; margin: 7px auto; font-size: 1.35em; font-weight: 900; max-width: 480px; width: 100%; unicode-bidi: embed; }
+.math-box.purple-b { border-color: #a855f7; background: #a855f718; }
+.math-box.blue-b   { border-color: #60a5fa; background: #60a5fa15; }
+.math-box.green-b  { border-color: #4ade80; background: #4ade8015; }
+
+.rule-row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.rule-pill { border-radius: 50px; padding: 10px 22px; font-size: 0.97em; font-weight: 900; }
+.rp1 { background: #1d4ed828; border: 2px solid #60a5fa; color: #bfdbfe; }
+.rp2 { background: #7c3aed25; border: 2px solid #a855f7; color: #e9d5ff; }
+.rp3 { background: #15803d25; border: 2px solid #4ade80; color: #bbf7d0; }
+
+.cards { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 12px; width: 100%; }
+.card { background: #ffffff12; border: 1.5px solid #ffffff22; border-radius: 14px; padding: 14px 18px; flex: 1; min-width: 150px; max-width: 220px; }
+.cbody { direction: ltr; font-size: 1em; font-weight: 900; color: #fff; unicode-bidi: embed; }
+.cbody span { color: #93c5fd; }
+
+.compare { display: flex; gap: 16px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.cmp-side { border-radius: 14px; padding: 14px 20px; min-width: 190px; }
+.cmp-bad  { background: #ef444422; border: 2px solid #f87171; }
+.cmp-good { background: #22c55e22; border: 2px solid #4ade80; }
+.cmp-label { font-size: 0.76em; font-weight: 700; letter-spacing: 1px; margin-bottom: 7px; }
+.cmp-eq { direction: ltr; font-size: 1.25em; font-weight: 900; unicode-bidi: embed; }
+
+/* REVEAL */
+.reveal-list { list-style: none; padding: 0; margin-top: 8px; width: 100%; max-width: 520px; }
+.reveal-list li { background: #ffffff10; border: 1.5px solid #ffffff20; border-radius: 10px; padding: 11px 16px; margin-bottom: 7px; cursor: pointer; transition: background .2s, border-color .2s; }
+.reveal-list li:hover { background: #ffffff18; }
+.reveal-list li.shown { background: #7c3aed28; border-color: #a855f7; }
+.reveal-list li .eq { direction: ltr; font-size: 1.02em; font-weight: 900; color: #e9d5ff; unicode-bidi: embed; }
+.reveal-list li .ans { direction: ltr; display: none; margin-top: 5px; font-weight: 900; color: #86efac; font-size: 1.02em; unicode-bidi: embed; }
+.reveal-list li.shown .ans { display: block; }
+.reveal-list li .prompt { font-size: 0.77em; color: #aaa; margin-top: 3px; }
+
+.chain { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; margin: 12px 0; }
+.cnode { background: #ffffff14; border: 2px solid #ffffff28; border-radius: 11px; padding: 9px 14px; font-size: 1.15em; font-weight: 900; direction: ltr; unicode-bidi: embed; }
+.carrow-wrap { display: flex; flex-direction: column; align-items: center; }
+.carrow { font-size: 1.25em; color: #a78bfa; }
+.cop { font-size: 0.72em; color: #c4b5fd; font-weight: 700; }
+
+.task-box { background: #ffffff0c; border: 2px dashed #f97316; border-radius: 16px; padding: 18px 24px; max-width: 580px; width: 100%; margin: 8px auto; text-align: right; }
+.task-step { background: #ffffff0f; border-radius: 9px; padding: 9px 13px; margin-bottom: 7px; }
+.task-step .label { font-size: 0.8em; color: #fdba74; font-weight: 700; margin-bottom: 3px; }
+.task-step .tmath { direction: ltr; font-size: 1.1em; font-weight: 900; color: #fde68a; display: block; unicode-bidi: embed; }
+
+/* WORKBOOK EXERCISES */
+.ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 600px; margin-top: 10px; }
+.ex-card { background: #ffffff0e; border: 1.5px solid #ffffff20; border-radius: 11px; padding: 12px 16px; text-align: right; }
+.ex-card .ex-title { font-size: 0.75em; color: #a78bfa; font-weight: 700; margin-bottom: 8px; }
+.ex-card .ex-pair { direction: ltr; display: flex; flex-direction: column; gap: 4px; }
+.ex-card .ex-row { font-size: 0.95em; font-weight: 900; unicode-bidi: embed; color: #e2e8f0; }
+.ex-card .ex-row.ans { color: #86efac; display: none; }
+.ex-card.shown .ex-row.ans { display: block; }
+
+/* chain-fill exercise */
+.chain-ex { display: flex; align-items: center; gap: 8px; margin: 8px auto; justify-content: center; direction: ltr; flex-wrap: wrap; max-width: 560px; }
+.chain-node { background: #ffffff14; border: 2px solid #ffffff28; border-radius: 10px; padding: 8px 14px; font-size: 1.05em; font-weight: 900; unicode-bidi: embed; white-space: nowrap; }
+.chain-op { background: #3b1f6a; border: 2px solid #a855f7; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 0.95em; font-weight: 900; color: #c084fc; cursor: pointer; transition: background .2s; flex-shrink: 0; }
+.chain-op.revealed { background: #7c3aed; color: #fff; }
+.chain-arrow { color: #a78bfa; font-size: 1.1em; }
+
+/* ≠ exercise */
+.ineq-list { list-style: none; padding: 0; margin-top: 8px; width: 100%; max-width: 540px; }
+.ineq-item { background: #ffffff0e; border: 1.5px solid #ffffff20; border-radius: 10px; padding: 10px 16px; margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: background .2s; }
+.ineq-item:hover { background: #ffffff16; }
+.ineq-item .ieq { direction: ltr; font-size: 1.05em; font-weight: 900; unicode-bidi: embed; flex: 1; text-align: center; }
+.ineq-item .ibadge { display: none; font-weight: 900; font-size: 0.95em; padding: 3px 12px; border-radius: 20px; }
+.ineq-item.shown .ibadge { display: inline-block; }
+.ibadge.eq  { background: #22c55e25; color: #86efac; border: 1px solid #4ade80; }
+.ibadge.neq { background: #ef444425; color: #fca5a5; border: 1px solid #f87171; }
+
+.think { background: #ffffff0f; border: 1.5px solid #ffffff20; border-radius: 10px; padding: 9px 16px; margin: 8px auto; max-width: 500px; font-size: 0.9em; color: #ccc; }
+.emoji-huge { font-size: 3.4em; margin-bottom: 8px; line-height: 1; }
+.reactions { display: flex; gap: 14px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.react-btn { font-size: 1.7em; background: #ffffff10; border: 2px solid #ffffff20; border-radius: 13px; padding: 9px 16px; cursor: pointer; transition: transform .2s, background .2s; font-family: inherit; color: #fff; }
+.react-btn:hover { transform: scale(1.15); background: #ffffff1e; }
+
+.pi-btn { padding:5px 14px; border-radius:8px; border:2px solid; font-weight:900; font-size:0.9em; cursor:pointer; font-family:inherit; transition:all .15s; }
+.eq-p  { border-color:#4ade80; color:#86efac; background:#4ade8010; }
+.neq-p { border-color:#f87171; color:#fca5a5; background:#f8717110; }
+.pinp  { direction:ltr; width:64px; padding:3px 6px; border:2px solid #ffffff30; border-radius:7px; font-size:0.9em; font-weight:700; text-align:center; font-family:inherit; background:#ffffff0a; color:#fff; -moz-appearance:textfield; }
+.pinp::-webkit-outer-spin-button,.pinp::-webkit-inner-spin-button{-webkit-appearance:none;}
+.pinp:focus{outline:none;border-color:#a855f7;}
+.pfb{font-size:0.8em;font-weight:700;}
+.pop-btn{background:#ffffff10;border:2px solid #a78bfa;border-radius:8px;padding:5px 10px;font-weight:900;font-size:0.85em;cursor:pointer;font-family:inherit;color:#c4b5fd;transition:all .15s;direction:ltr;min-width:52px;}
+#nav { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 10px 0; background: #13132a; border-top: 1px solid #ffffff12; flex-shrink: 0; }
+.nav-btn { background: #ffffff15; border: 1.5px solid #ffffff25; color: #fff; border-radius: 50px; padding: 7px 24px; font-size: 0.88em; font-weight: 700; cursor: pointer; font-family: inherit; transition: background .2s; }
+.nav-btn:hover { background: #ffffff25; }
+.nav-btn:disabled { opacity: .3; cursor: default; }
+#slide-dots { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 300px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #ffffff30; transition: all .3s; cursor: pointer; }
+.dot.active { background: #a855f7; transform: scale(1.4); }
+</style>
+</head>
+<body>
+
+<div id="progress-bar" style="width:0%"></div>
+<div id="counter">1 / 15</div>
+<div id="stage">
+
+<!-- 1: TITLE -->
+<div class="slide bg-purple active">
+  <div class="emoji-huge">🎮</div>
+  <div class="big-title">כפל ב-<span class="glow-blue">10</span>, <span class="glow-purple">100</span>, <span class="glow-green">1,000</span></div>
+  <div class="big-sub">שיעור 2 — עם Roblox!</div>
+  <div>
+    <span class="chip">⏱ 30 דקות</span>
+    <span class="chip">📡 Google Meet</span>
+    <span class="chip">🧠 כיתה ד'</span>
+  </div>
+</div>
+
+<!-- 2: WARMUP -->
+<div class="slide bg-blue">
+  <div class="sec-label glow-blue">🔁 חימום מהיר</div>
+  <div class="big-title" style="font-size:1.85em;">מי זוכר מהשיעור הקודם?</div>
+  <p style="color:#bbb; margin-bottom:12px;">ענו בצ'אט — מי ראשון? 🏃</p>
+  <div class="math-box purple-b">7 × 10 = ?</div>
+  <div class="math-box blue-b">7 × 100 = ?</div>
+  <div class="math-box green-b">7 × 1,000 = ?</div>
+  <div class="think">💡 רמז: מה קורה לספרה 7 בכל פעם?</div>
+</div>
+
+<!-- 3: ROBLOX OPENER -->
+<div class="slide bg-purple">
+  <div class="emoji-huge">🎮</div>
+  <div class="sec-label">פתיחה</div>
+  <div class="big-title" style="font-size:2em;">חנות <span class="glow-purple">Roblox</span></div>
+  <div class="task-box" style="border-color:#a855f7; text-align:center;">
+    <p style="font-size:1em; margin-bottom:10px;">סקין אחד עולה <strong style="color:#c084fc;">10 Robux</strong> 🪙</p>
+    <div class="task-step">
+      <div class="label">יש לנו 72 Robux →</div>
+      <span class="tmath">72 ÷ 10 = ? סקינים</span>
+    </div>
+    <div class="task-step">
+      <div class="label">יש לנו 720 Robux →</div>
+      <span class="tmath">720 ÷ 10 = ? סקינים</span>
+    </div>
+    <div class="task-step">
+      <div class="label">יש לנו 7,200 Robux →</div>
+      <span class="tmath">7,200 ÷ 10 = ? סקינים</span>
+    </div>
+  </div>
+  <div class="think">💬 כתבו את התשובות בצ'אט!</div>
+  <button onclick="var el=document.getElementById('s3ans');el.style.display=el.style.display==='flex'?'none':'flex';" style="margin-top:10px;padding:7px 22px;background:#a855f7;color:white;border:none;border-radius:14px;font-size:0.88em;font-weight:700;cursor:pointer;font-family:inherit;">👁 הצג / הסתר תשובות</button>
+  <div id="s3ans" style="display:none;gap:10px;margin-top:8px;flex-wrap:wrap;justify-content:center;">
+    <div style="direction:ltr;background:#ffffff18;border:1.5px solid #a855f7;border-radius:10px;padding:8px 16px;font-weight:900;">72 ÷ 10 = 7 סקינים</div>
+    <div style="direction:ltr;background:#ffffff18;border:1.5px solid #a855f7;border-radius:10px;padding:8px 16px;font-weight:900;">720 ÷ 10 = 72 סקינים</div>
+    <div style="direction:ltr;background:#ffffff18;border:1.5px solid #a855f7;border-radius:10px;padding:8px 16px;font-weight:900;">7,200 ÷ 10 = 720 סקינים</div>
+  </div>
+</div>
+
+<!-- 4: BIG NUMBERS -->
+<div class="slide bg-blue">
+  <div class="sec-label glow-blue">📖 הסבר — נקודה א'</div>
+  <div class="big-title" style="font-size:1.8em;">כפל מספרים גדולים יותר</div>
+  <p style="color:#bbb; margin-bottom:4px;">הכלל עובד גם עם מספרים גדולים!</p>
+  <div class="cards">
+    <div class="card"><div class="cbody">10 × 233 = <span>2,330</span></div></div>
+    <div class="card"><div class="cbody">10 × 407 = <span>4,070</span></div></div>
+    <div class="card"><div class="cbody">120 × 100 = <span>12,000</span></div></div>
+    <div class="card"><div class="cbody">400 × 10 = <span>4,000</span></div></div>
+  </div>
+  <div class="think" style="margin-top:12px;">🔍 אפסים שנמצאים <em>בתוך</em> המספר נשארים במקומם — רק הספרות זזות שמאלה!</div>
+</div>
+
+<!-- 5: × VS + -->
+<div class="slide bg-red">
+  <div class="sec-label glow-red">⚠️ הסבר — נקודה ב'</div>
+  <div class="big-title" style="font-size:2em;">× זה לא +</div>
+  <p style="color:#bbb; margin-bottom:10px;">זוהי הטעות הנפוצה ביותר!</p>
+  <div class="compare">
+    <div class="cmp-side cmp-bad">
+      <div class="cmp-label" style="color:#f87171;">❌ חיבור</div>
+      <div class="cmp-eq">374 + 10 = <span style="color:#f87171;">384</span></div>
+      <p style="font-size:0.76em; color:#aaa; margin-top:5px;">מוסיפים 10 — קצת יותר</p>
+    </div>
+    <div class="cmp-side cmp-good">
+      <div class="cmp-label" style="color:#86efac;">✅ כפל</div>
+      <div class="cmp-eq">374 × 10 = <span style="color:#86efac;">3,740</span></div>
+      <p style="font-size:0.76em; color:#aaa; margin-top:5px;">מכפילים — גדל פי 10!</p>
+    </div>
+  </div>
+  <div class="think" style="margin-top:12px; border-color:#f87171;">
+    💬 ענו בצ'אט: &nbsp;
+    <span class="math">99 × 10 = ?</span> &nbsp; לעומת &nbsp;
+    <span class="math">99 + 10 = ?</span>
+  </div>
+</div>
+
+<!-- 6: MISSING FACTOR -->
+<div class="slide bg-teal">
+  <div class="sec-label" style="color:#5eead4; opacity:.8;">📖 הסבר — נקודה ג'</div>
+  <div class="big-title" style="font-size:1.85em;">מצאו את <span class="glow-green">הגורם החסר</span></div>
+  <p style="color:#bbb; margin-bottom:6px;">לחצו על כל שורה כדי לגלות את התשובה 👆</p>
+  <ul class="reveal-list">
+    <li onclick="this.classList.toggle('shown')">
+      <div class="eq">3 × ____ = 3,000</div>
+      <div class="prompt">לחצו לגילוי ↓</div>
+      <div class="ans">3 × 1,000 = 3,000 ✓</div>
+    </li>
+    <li onclick="this.classList.toggle('shown')">
+      <div class="eq">83 × ____ = 830</div>
+      <div class="prompt">לחצו לגילוי ↓</div>
+      <div class="ans">83 × 10 = 830 ✓</div>
+    </li>
+    <li onclick="this.classList.toggle('shown')">
+      <div class="eq">____ × 40 = 4,000</div>
+      <div class="prompt">לחצו לגילוי ↓</div>
+      <div class="ans">100 × 40 = 4,000 ✓</div>
+    </li>
+    <li onclick="this.classList.toggle('shown')">
+      <div class="eq">304 × ____ = 30,400</div>
+      <div class="prompt">לחצו לגילוי ↓</div>
+      <div class="ans">304 × 100 = 30,400 ✓</div>
+    </li>
+  </ul>
+</div>
+
+<!-- 7: GAME TITLE -->
+<div class="slide bg-purple">
+  <div class="emoji-huge">🕵️</div>
+  <div class="sec-label">משחק</div>
+  <div class="big-title">מה <span class="glow-purple">החוק הנסתר</span>?</div>
+  <p style="color:#bbb; max-width:440px; line-height:1.7; margin-bottom:10px;">המורה מציג שרשרת מספרים.<br>נחשו איזו פעולה קרתה בכל שלב!</p>
+  <div class="think">⭐ על כל תשובה נכונה — כוכב<br>3 כוכבים = <strong>אלוף/ת השרשרת!</strong> 🏆</div>
+</div>
+
+<!-- 8: CHAIN 1 -->
+<div class="slide bg-dark">
+  <div class="sec-label">🕵️ שרשרת מספר 1</div>
+  <div class="big-title" style="font-size:1.6em; margin-bottom:14px;">מה הפעולה בכל מעבר?</div>
+  <div class="chain">
+    <div class="cnode" style="border-color:#a855f7;">50</div>
+    <div class="carrow-wrap"><div class="carrow">→</div><div class="cop">?</div></div>
+    <div class="cnode" style="border-color:#60a5fa;">5,000</div>
+    <div class="carrow-wrap"><div class="carrow">→</div><div class="cop">?</div></div>
+    <div class="cnode" style="border-color:#86efac;">4,990</div>
+    <div class="carrow-wrap"><div class="carrow">→</div><div class="cop">?</div></div>
+    <div class="cnode" style="border-color:#fdba74;">499,000</div>
+  </div>
+  <div class="think">💬 כתבו בצ'אט את 3 הפעולות לפי הסדר!</div>
+  <ul class="reveal-list" style="max-width:380px; margin-top:8px;">
+    <li onclick="this.classList.toggle('shown')">
+      <div class="eq">לחצו לגילוי התשובה</div>
+      <div class="prompt">↓</div>
+      <div class="ans">× 100  →  − 10  →  × 100</div>
+    </li>
+  </ul>
+</div>
+
+<!-- 9: CHAIN 2 -->
+<div class="slide bg-dark">
+  <div class="sec-label">🕵️ שרשרת מספר 2</div>
+  <div class="big-title" style="font-size:1.6em; margin-bottom:14px;">מה הפעולה בכל מעבר?</div>
+  <div class="chain">
+    <div class="cnode" style="border-color:#a855f7;">7</div>
+    <div class="carrow-wrap"><div class="carrow">→</div><div class="cop">?</div></div>
+    <div class="cnode" style="border-color:#60a5fa;">700</div>
+    <div class="carrow-wrap"><div class="carrow">→</div><div class="cop">?</div></div>
+    <div class="cnode" style="border-color:#86efac;">710</div>
+    <div class="carrow-wrap"><div class="carrow">→</div><div class="cop">?</div></div>
+    <div class="cnode" style="border-color:#fdba74;">7,100</div>
+  </div>
+  <div class="think">💬 כתבו בצ'אט את 3 הפעולות לפי הסדר!</div>
+  <ul class="reveal-list" style="max-width:380px; margin-top:8px;">
+    <li onclick="this.classList.toggle('shown')">
+      <div class="eq">לחצו לגילוי התשובה</div>
+      <div class="prompt">↓</div>
+      <div class="ans">× 100  →  + 10  →  × 10</div>
+    </li>
+  </ul>
+</div>
+
+<!-- 10: TASK — ROBLOX CLEARER -->
+<div class="slide bg-orange">
+  <div class="emoji-huge">🎮</div>
+  <div class="sec-label glow-orange">📝 משימה — Roblox</div>
+  <div class="big-title" style="font-size:1.65em;">מנהל/ת <span class="glow-orange">חנות Robux</span></div>
+  <div class="task-box">
+    <p style="font-size:0.93em; color:#fdba74; font-weight:700; margin-bottom:10px;">📖 אתם מנהלים חנות Roblox.<br>כל שבוע אתם מרוויחים 35 Roblox על כל שחקן.</p>
+    <div class="task-step">
+      <div class="label">שלב 1 — כמה הרווחתם לאחר 10 שבועות?</div>
+      <span class="tmath">35 × 10 = ____</span>
+    </div>
+    <div class="task-step">
+      <div class="label">שלב 2 — כמה שבועות צריכים לעבור כדי שתרוויחו 3,500?</div>
+      <span class="tmath">35 × ____ = 3,500</span>
+    </div>
+    <div style="border-top:1px solid #ffffff15; margin:8px 0 6px;"></div>
+    <div class="task-step" style="border:1.5px solid #fdba74;">
+      <div class="label" style="color:#fde68a;">🌟 אתגר</div>
+      <p style="font-size:0.87em; margin-bottom:5px; color:#ddd;">קניתם 15 חבילות של 100 Roblox ו-11 חבילות של 10 Roblox.</p>
+      <span class="tmath">(15 × 100) + (11 × 10) = ____</span>
+    </div>
+  </div>
+  <div class="think">⏱ עבדו לבד 4 דקות — אחר כך נשתף!</div>
+</div>
+
+<!-- 11: SUMMARY -->
+<div class="slide bg-green">
+  <div class="emoji-huge">✅</div>
+  <div class="sec-label">סיכום השיעור</div>
+  <div class="big-title" style="font-size:1.85em;">מה למדנו היום?</div>
+  <div class="rule-row">
+    <div class="rule-pill rp1"><span class="math">× 10</span> → מוסיפים <span class="math">0</span></div>
+    <div class="rule-pill rp2"><span class="math">× 100</span> → מוסיפים <span class="math">00</span></div>
+    <div class="rule-pill rp3"><span class="math">× 1,000</span> → מוסיפים <span class="math">000</span></div>
+  </div>
+  <div class="think" style="margin-top:14px;">💬 תנו דוגמה מהחיים שלכם שבה משתמשים בכפל ב-10, 100 או 1,000</div>
+  <div class="think" style="margin-top:6px;">⚠️ ומה ההבדל בין <span class="math">374 × 10</span> לבין <span class="math">374 + 10</span>?</div>
+</div>
+
+<!-- 12: WORKBOOK p.88 ex.14 — = or ≠ -->
+<div class="slide bg-rose">
+  <div class="sec-label" style="color:#fda4af; opacity:.8;">📖 חוברת עמ' 88 — תרגיל 14</div>
+  <div class="big-title" style="font-size:1.7em;">השלימו <span style="color:#86efac;">= </span>או <span style="color:#fca5a5;">≠</span></div>
+  <p style="color:#bbb; font-size:0.86em; margin-bottom:8px;">לחצו על כל שורה לגילוי התשובה 👆</p>
+  <ul class="ineq-list">
+    <li class="ineq-item" onclick="this.classList.toggle('shown')">
+      <div class="ieq">840 × 10 &nbsp; ___ &nbsp; 84 × 100</div>
+      <div class="ibadge eq">= &nbsp; שניהם 8,400</div>
+    </li>
+    <li class="ineq-item" onclick="this.classList.toggle('shown')">
+      <div class="ieq">350 × 10 &nbsp; ___ &nbsp; 350 + 10</div>
+      <div class="ibadge neq">≠ &nbsp; 3,500 ≠ 360</div>
+    </li>
+    <li class="ineq-item" onclick="this.classList.toggle('shown')">
+      <div class="ieq">2,780 + 10 &nbsp; ___ &nbsp; 2,780 − 10</div>
+      <div class="ibadge neq">≠ &nbsp; 2,790 ≠ 2,770</div>
+    </li>
+    <li class="ineq-item" onclick="this.classList.toggle('shown')">
+      <div class="ieq">15 + 100 &nbsp; ___ &nbsp; 10 × 115</div>
+      <div class="ibadge neq">≠ &nbsp; 115 ≠ 1,150</div>
+    </li>
+  </ul>
+  <div class="think" style="margin-top:8px;">💬 דיון: למה <span class="math">840 × 10 = 84 × 100</span>? מה המשותף?</div>
+</div>
+
+<!-- 15: SELF PRACTICE -->
+<div class="slide bg-indigo" style="justify-content:flex-start; padding-top:18px; overflow-y:auto;">
+  <div class="sec-label" style="color:#a5b4fc;">📌 תרגול עצמי — עמ' 87–88</div>
+  <div class="big-title" style="font-size:1.45em; margin-bottom:4px;">בדקו את עצמכם! <span class="glow-purple">🎮</span></div>
+  <p style="color:#bbb; font-size:0.82em; margin-bottom:10px;">מספרים שונים — אותם כללים</p>
+
+  <div style="width:100%; max-width:640px; display:flex; flex-direction:column; gap:10px;">
+
+    <!-- PART A: + vs × -->
+    <div style="background:#ffffff0d; border:1.5px solid #a855f730; border-radius:12px; padding:12px 16px;">
+      <div style="font-size:0.78em; color:#a5b4fc; font-weight:700; margin-bottom:8px;">א — חיבור לעומת כפל (כמו תרגיל 12)</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div style="background:#ffffff0a; border-radius:8px; padding:8px 12px;">
+          <div style="font-size:0.72em; color:#888; margin-bottom:4px;">1 — חיבור</div>
+          <div style="direction:ltr; font-weight:700; font-size:0.95em; display:flex; align-items:center; gap:6px;">
+            <span>256 + 10 =</span>
+            <input type="number" id="p_1a" class="pinp" placeholder="?">
+            <span class="pfb" id="pfb_1a"></span>
+          </div>
+        </div>
+        <div style="background:#ffffff0a; border-radius:8px; padding:8px 12px;">
+          <div style="font-size:0.72em; color:#888; margin-bottom:4px;">1 — כפל</div>
+          <div style="direction:ltr; font-weight:700; font-size:0.95em; display:flex; align-items:center; gap:6px;">
+            <span>256 × 10 =</span>
+            <input type="number" id="p_1b" class="pinp" placeholder="?">
+            <span class="pfb" id="pfb_1b"></span>
+          </div>
+        </div>
+        <div style="background:#ffffff0a; border-radius:8px; padding:8px 12px;">
+          <div style="font-size:0.72em; color:#888; margin-bottom:4px;">2 — חיבור</div>
+          <div style="direction:ltr; font-weight:700; font-size:0.95em; display:flex; align-items:center; gap:6px;">
+            <span>48 + 100 =</span>
+            <input type="number" id="p_2a" class="pinp" placeholder="?">
+            <span class="pfb" id="pfb_2a"></span>
+          </div>
+        </div>
+        <div style="background:#ffffff0a; border-radius:8px; padding:8px 12px;">
+          <div style="font-size:0.72em; color:#888; margin-bottom:4px;">2 — כפל</div>
+          <div style="direction:ltr; font-weight:700; font-size:0.95em; display:flex; align-items:center; gap:6px;">
+            <span>48 × 100 =</span>
+            <input type="number" id="p_2b" class="pinp" placeholder="?">
+            <span class="pfb" id="pfb_2b"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PART B: chain -->
+    <div style="background:#ffffff0d; border:1.5px solid #3b82f630; border-radius:12px; padding:12px 16px;">
+      <div style="font-size:0.78em; color:#93c5fd; font-weight:700; margin-bottom:8px;">ב — השלימו את הפעולה (כמו תרגיל 13)</div>
+      <div style="font-size:0.76em; color:#aaa; margin-bottom:6px;">לחצו על ? לבחירת פעולה</div>
+      <!-- chain P -->
+      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; direction:ltr; margin-bottom:8px;">
+        <div style="background:#ffffff14; border:2px solid #ffffff28; border-radius:8px; padding:6px 12px; font-weight:900;">30</div>
+        <span style="color:#a78bfa;">→</span>
+        <button class="pop-btn" id="pop_1" onclick="pcycle('pop_1')">?</button>
+        <span style="color:#a78bfa;">→</span>
+        <div style="background:#ffffff14; border:2px solid #ffffff28; border-radius:8px; padding:6px 12px; font-weight:900;">3,000</div>
+        <span style="color:#a78bfa;">→</span>
+        <button class="pop-btn" id="pop_2" onclick="pcycle('pop_2')">?</button>
+        <span style="color:#a78bfa;">→</span>
+        <div style="background:#ffffff14; border:2px solid #ffffff28; border-radius:8px; padding:6px 12px; font-weight:900;">2,990</div>
+        <span style="color:#a78bfa;">→</span>
+        <button class="pop-btn" id="pop_3" onclick="pcycle('pop_3')">?</button>
+        <span style="color:#a78bfa;">→</span>
+        <div style="background:#ede9fe22; border:2px solid #a855f7; border-radius:8px; padding:6px 12px; font-weight:900; color:#c084fc;">299,000</div>
+      </div>
+    </div>
+
+    <!-- PART C: = or ≠ -->
+    <div style="background:#ffffff0d; border:1.5px solid #ef444430; border-radius:12px; padding:12px 16px;">
+      <div style="font-size:0.78em; color:#fca5a5; font-weight:700; margin-bottom:8px;">ג — = או ≠ (כמו תרגיל 14)</div>
+      <div id="p-ineq-cont"></div>
+    </div>
+
+    <!-- CHECK + SCORE -->
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center;">
+      <button onclick="checkPractice()" style="padding:8px 24px; background:#7c3aed; color:white; border:none; border-radius:14px; font-size:0.9em; font-weight:700; cursor:pointer; font-family:inherit;">✔️ בדוק הכל</button>
+      <div id="p-score" style="font-weight:700; color:#c084fc; font-size:0.92em;"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 16: GOODBYE -->
+<div class="slide bg-purple">
+  <div class="emoji-huge">🏆</div>
+  <div class="big-title">כל הכבוד!</div>
+  <div class="big-sub">איך היה השיעור? לחצו!</div>
+  <div class="reactions">
+    <button class="react-btn" onclick="react('💪 תמשיכו לתרגל — אתם מסתדרים!')">😵 קשה</button>
+    <button class="react-btn" onclick="react('😊 יופי! ממשיכים לתרגל!')">😊 בסדר</button>
+    <button class="react-btn" onclick="react('🏆 אלופים! כיף ללמוד אתכם!')">🏆 מעולה!</button>
+  </div>
+  <div id="react-msg" style="margin-top:12px; font-size:1.05em; min-height:24px; color:#c084fc;"></div>
+  <div class="think" style="margin-top:10px;">📌 תרגול נוסף: דף העבודה האינטראקטיבי — עמ' 87–88</div>
+</div>
+
+</div><!-- end stage -->
+
+<div id="nav">
+  <button class="nav-btn" id="prevBtn" onclick="go(-1)" disabled>→ הקודם</button>
+  <div id="slide-dots"></div>
+  <button class="nav-btn" id="nextBtn" onclick="go(1)">הבא ←</button>
+</div>
+
+<script>
+const total = 14;
+let cur = 0;
+
+function buildDots() {
+  const c = document.getElementById('slide-dots');
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    c.appendChild(d);
+  }
+}
+
+function goTo(n) {
+  const slides = document.querySelectorAll('.slide');
+  const dots   = document.querySelectorAll('.dot');
+  slides[cur].classList.remove('active');
+  dots[cur].classList.remove('active');
+  cur = Math.max(0, Math.min(n, total - 1));
+  slides[cur].classList.add('active');
+  dots[cur].classList.add('active');
+  document.getElementById('prevBtn').disabled = cur === 0;
+  document.getElementById('nextBtn').disabled = cur === total - 1;
+  document.getElementById('counter').textContent = (cur + 1) + ' / ' + total;
+  document.getElementById('progress-bar').style.width = ((cur + 1) / total * 100) + '%';
+}
+
+function go(dir) { goTo(cur + dir); }
+
+function revealOp(id, label) {
+  const el = document.getElementById(id);
+  el.textContent = label;
+  el.classList.add('revealed');
+}
+
+function react(msg) {
+  document.getElementById('react-msg').textContent = msg;
+}
+
+buildDots();
+
+// ---- PRACTICE SLIDE (15) ----
+const pOpts = ['?','+10','+100','-10','-100','×10','×100','×1,000'];
+const pState = {};
+const pAns13 = { pop_1:'×100', pop_2:'-10', pop_3:'×100' };
+
+const pIneqRows = [
+  { expr:'430 × 10  ___  43 × 100',   ans:'=',  hint:'שניהם 4,300' },
+  { expr:'250 × 10  ___  250 + 10',   ans:'≠',  hint:'2,500 ≠ 260' },
+  { expr:'60 × 100  ___  600 × 10',   ans:'=',  hint:'שניהם 6,000' },
+  { expr:'1,540 + 10  ___  154 × 10', ans:'≠',  hint:'1,550 ≠ 1,540' },
+];
+const pSel14 = {};
+
+function buildPractice() {
+  // build ineq
+  const c = document.getElementById('p-ineq-cont');
+  if (!c) return;
+  pIneqRows.forEach((r, i) => {
+    pSel14[i] = null;
+    const d = document.createElement('div');
+    d.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;';
+    d.innerHTML = `
+      <div style="direction:ltr;font-weight:700;font-size:0.88em;flex:1;min-width:200px;unicode-bidi:embed;">${r.expr}</div>
+      <div style="display:flex;gap:6px;">
+        <button class="pi-btn eq-p" id="pib${i}_eq" onclick="pickP(${i},'=')">＝</button>
+        <button class="pi-btn neq-p" id="pib${i}_neq" onclick="pickP(${i},'≠')">≠</button>
+      </div>
+      <span class="pfb" id="pifb${i}" style="font-size:0.75em;min-width:80px;direction:ltr;"></span>`;
+    c.appendChild(d);
+  });
+}
+
+function pcycle(id) {
+  if (pState[id] === undefined) pState[id] = 0;
+  pState[id] = (pState[id] + 1) % pOpts.length;
+  const btn = document.getElementById(id);
+  btn.textContent = pOpts[pState[id]];
+  btn.style.background = '#ffffff10';
+  btn.style.color = '#c4b5fd';
+}
+
+function pickP(i, v) {
+  pSel14[i] = v;
+  const eq  = document.getElementById('pib'+i+'_eq');
+  const neq = document.getElementById('pib'+i+'_neq');
+  eq.style.opacity  = v==='=' ? '1':'0.4';
+  neq.style.opacity = v==='≠' ? '1':'0.4';
+}
+
+const pAns12 = { p_1a:266, p_1b:2560, p_2a:148, p_2b:4800 };
+
+function checkPractice() {
+  let ok = 0, tot = 0;
+
+  // Part A
+  for (const [id, ans] of Object.entries(pAns12)) {
+    tot++;
+    const el = document.getElementById(id);
+    const fb = document.getElementById('pfb_'+id.slice(2));
+    if (!el || !fb) continue;
+    const good = parseInt(el.value) === ans;
+    el.style.borderColor = good ? '#22c55e' : '#ef4444';
+    el.style.background  = good ? '#22c55e18' : '#ef444418';
+    fb.textContent = good ? '✓' : '✗'+ans.toLocaleString();
+    fb.style.color = good ? '#86efac' : '#fca5a5';
+    if (good) ok++;
+  }
+
+  // Part B
+  for (const [id, ans] of Object.entries(pAns13)) {
+    tot++;
+    const btn = document.getElementById(id);
+    if (!btn) continue;
+    const good = btn.textContent === ans;
+    btn.style.background = good ? '#22c55e30' : '#ef444430';
+    btn.style.color      = good ? '#86efac'   : '#fca5a5';
+    btn.style.borderColor= good ? '#22c55e'   : '#ef4444';
+    if (!good) btn.textContent = ans;
+    if (good) ok++;
+  }
+
+  // Part C
+  pIneqRows.forEach((r, i) => {
+    tot++;
+    const v = pSel14[i];
+    const fb = document.getElementById('pifb'+i);
+    const eqB  = document.getElementById('pib'+i+'_eq');
+    const neqB = document.getElementById('pib'+i+'_neq');
+    if (!fb) return;
+    if (!v) { fb.textContent='⚠️ '+r.ans; fb.style.color='#fdba74'; return; }
+    const good = v === r.ans;
+    if (eqB)  { eqB.style.background  = v==='=' ? (good?'#22c55e':'#ef4444')+'30':''; eqB.style.borderColor  = v==='=' ? (good?'#22c55e':'#ef4444'):'#4ade8050'; }
+    if (neqB) { neqB.style.background = v==='≠' ? (good?'#22c55e':'#ef4444')+'30':''; neqB.style.borderColor = v==='≠' ? (good?'#22c55e':'#ef4444'):'#f8717150'; }
+    fb.textContent = good ? '✓ '+r.hint : '✗ '+r.hint;
+    fb.style.color = good ? '#86efac' : '#fca5a5';
+    if (good) ok++;
+  });
+
+  const pct = Math.round(ok/tot*100);
+  const e = pct===100?'🏆':pct>=70?'😊':'💪';
+  document.getElementById('p-score').textContent = e+' '+ok+'/'+tot+' ('+pct+'%)';
+}
+
+buildPractice();
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowDown')  go(1);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowUp')    go(-1);
+});
+</script>
+</body>
+</html>
